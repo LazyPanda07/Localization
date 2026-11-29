@@ -100,10 +100,14 @@ namespace localization
 	template<typename T>
 	BaseTextLocalization<T>::BaseTextLocalization(std::string_view localizationModule)
 	{
+		pathToModule = std::filesystem::absolute(localizationModule);
+
+		std::filesystem::path fileName = pathToModule.filename();
+
 #ifdef __LINUX__
-		pathToModule = std::format("lib{}.so", localizationModule);
+		pathToModule.replace_filename(std::format("lib{}.so", localizationModule));
 #else
-		pathToModule = std::format("{}.dll", localizationModule);
+		pathToModule.replace_filename(std::format("{}.dll", localizationModule));
 #endif
 
 		if (!std::filesystem::exists(pathToModule))
