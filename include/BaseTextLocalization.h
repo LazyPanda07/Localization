@@ -105,14 +105,14 @@ namespace localization
 		std::filesystem::path fileName = pathToModule.filename();
 
 #ifdef __LINUX__
-		pathToModule.replace_filename(std::format("lib{}.so", localizationModule));
+		pathToModule.replace_filename(std::format("lib{}.so", fileName.string()));
 #else
-		pathToModule.replace_filename(std::format("{}.dll", localizationModule));
+		pathToModule.replace_filename(std::format("{}.dll", fileName.string()));
 #endif
 
 		if (!std::filesystem::exists(pathToModule))
 		{
-			throw std::runtime_error(std::format("Can't find {}", pathToModule.string()));
+			throw std::runtime_error(std::format("{} doesn't exist", pathToModule.string()));
 		}
 
 #ifdef __LINUX__
