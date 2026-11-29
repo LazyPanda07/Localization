@@ -1,5 +1,5 @@
 {
-  "defaultModule": "LocalizationData",
+  "defaultModule": "./LocalizationData",
   "modules": [
 
   ]

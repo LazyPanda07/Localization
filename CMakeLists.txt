@@ -8,7 +8,7 @@ project(Localization VERSION 1.5.1)
 if (UNIX)
 	add_definitions(-D__LINUX__)
 
-	if (${CMAKE_SYSTEM_PROCESSOR} STREQUAL "aarch64")
+	if (${CMAKE_SYSTEM_PROCESSOR} STREQUAL aarch64)
 		set(LOCALIZATION_UTILS_PATH ${LOCALIZATION_UTILS_PATH}/LinuxARM/LocalizationUtils)	
 	else()
 		set(LOCALIZATION_UTILS_PATH ${LOCALIZATION_UTILS_PATH}/Linux/LocalizationUtils)	
@@ -45,6 +45,12 @@ install(
 	ARCHIVE DESTINATION lib
 	LIBRARY DESTINATION lib
 	RUNTIME DESTINATION dll
+)
+
+install(
+	CODE [[
+		message("Installing ${LOCALIZATION_UTILS_PATH} into ${CMAKE_INSTALL_PREFIX}/assets")
+	]]
 )
 
 install(DIRECTORY include DESTINATION .)
