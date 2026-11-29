@@ -4,6 +4,7 @@ import json
 import sys
 import os
 from typing import List
+from pathlib import Path
 
 
 def run_process(args: List[str], working_dir: str) -> int:
@@ -16,7 +17,7 @@ if __name__ == '__main__':
 
     if platform.system() == "Windows":
         executable_path += "Windows/LocalizationUtils.exe"
-    elif arm == "armv8-a":
+    elif Path(f"{executable_path}/LinuxARM/LocalizationUtils").exists():
         executable_path += "LinuxARM/LocalizationUtils"
     else:
         executable_path += "Linux/LocalizationUtils"
