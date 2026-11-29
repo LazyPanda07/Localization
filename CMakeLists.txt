@@ -47,12 +47,6 @@ install(
 	RUNTIME DESTINATION dll
 )
 
-install(
-	CODE [[
-		message("Installing ${LOCALIZATION_UTILS_PATH} into ${CMAKE_INSTALL_PREFIX}/assets")
-	]]
-)
-
 install(DIRECTORY include DESTINATION .)
 install(FILES localization_modules.json DESTINATION .)
 install(FILES ${LOCALIZATION_UTILS_PATH} DESTINATION assets)

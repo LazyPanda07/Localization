@@ -5,21 +5,9 @@ import sys
 import os
 from typing import List
 
-arm = os.getenv("MARCH", "")
-
 
 def run_process(args: List[str], working_dir: str) -> int:
-    global arm
-
-    if arm == "armv8-a":
-        temp_args: List = ["qemu-aarch64"]
-
-        for arg in args:
-            temp_args.append(arg)
-
-        return subprocess.run(args=temp_args, cwd=working_dir).returncode
-    else:
-        return subprocess.run(args=args, cwd=working_dir).returncode
+    return subprocess.run(args=args, cwd=working_dir).returncode
 
 
 if __name__ == '__main__':

@@ -32,11 +32,11 @@ TEST(Localization, MultiLocalizationManager)
 {
 	localization::MultiLocalizationManager& manager = localization::MultiLocalizationManager::getManager();
 
-	ASSERT_EQ(manager.getLocalizedString("LocalizationData", "first", "en"), "First");
-	ASSERT_EQ(manager.getLocalizedString("LocalizationData", "second", "en"), "Second");
+	ASSERT_EQ(manager.getLocalizedString("./LocalizationData", "first", "en"), "First");
+	ASSERT_EQ(manager.getLocalizedString("./LocalizationData", "second", "en"), "Second");
 
-	ASSERT_EQ(manager.getLocalizedString("LocalizationData", "first", "ru"), getFirst());
-	ASSERT_EQ(manager.getLocalizedString("LocalizationData", "second", "ru"), getSecond());
+	ASSERT_EQ(manager.getLocalizedString("./LocalizationData", "first", "ru"), getFirst());
+	ASSERT_EQ(manager.getLocalizedString("./LocalizationData", "second", "ru"), getSecond());
 }
 
 int main(int argc, char** argv)
