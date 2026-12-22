@@ -64,7 +64,7 @@ namespace localization
 
 	std::string MultiLocalizationManager::getVersion()
 	{
-		std::string version = "1.5.1";
+		std::string version = "1.6.0";
 
 		return version;
 	}

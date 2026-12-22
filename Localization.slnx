@@ -5,5 +5,5 @@
     <BuildType Name="Release" />
     <Platform Name="x64" />
   </Configurations>
-  <Project Path="Localization.vcxproj" />
+  <Project Path="Localization.vcxproj" Id="d2968ac9-bac3-4f25-9698-5c1cf6c4fa35" />
 </Solution>

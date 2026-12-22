@@ -20,7 +20,7 @@ jobs:
     steps:
     - uses: actions/checkout@v7
   
-    - name: Enable NMake
+    - name: Enable CL
       uses: ilammy/msvc-dev-cmd@v1.13.0
 
     - name: Build
@@ -36,6 +36,35 @@ jobs:
       with:
         path: build/install-dir
         name: ${{ matrix.configuration }}_Windows
+
+
+  windows-aarch64-build:
+    runs-on: windows-11-arm
+    strategy:
+      matrix:
+        configuration: [Debug, Release]
+
+    steps:
+    - uses: actions/checkout@v7
+  
+    - name: Enable CL
+      uses: ilammy/msvc-dev-cmd@v1.13.0
+      with:
+        arch: arm64
+
+    - name: Build
+      run: |
+          mkdir build
+          cd build
+          cmake -DCMAKE_BUILD_TYPE=${{ matrix.configuration }} -DCMAKE_INSTALL_PREFIX=install-dir -G "Ninja" ..
+          cmake --build . -j
+          cmake --install .
+
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v7
+      with:
+        path: build/install-dir
+        name: ${{ matrix.configuration }}_WindowsARM
 
 
   linux-build:
@@ -99,13 +128,55 @@ jobs:
     - uses: actions/checkout@v7
 
     - name: Download artifacts
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@v8
       with:
         path: Localization
         name: ${{ matrix.configuration }}_Windows
         
-    - name: Enable NMake
+    - name: Enable CL
       uses: ilammy/msvc-dev-cmd@v1.13.0
+
+    - name: Build tests
+      working-directory: Tests
+      run: |
+          mkdir build
+          cd build
+          cmake -DCMAKE_BUILD_TYPE=${{ matrix.configuration }} -G "Ninja" ..
+          cmake --build . -j
+          cmake --install .
+
+    - name: Copy localization_modules.json
+      shell: bash
+      run: cp localization_modules.json Tests/build/bin
+    
+    - name: Tests
+      working-directory: Tests
+      run: |
+          python tests.py ${{ matrix.configuration }}
+          cd build/bin
+          .\Tests.exe
+
+          
+  windows-aarch64-tests:
+    runs-on: windows-11-arm
+    needs: windows-aarch64-build
+    strategy:
+      matrix:
+        configuration: [Debug, Release]
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Download artifacts
+      uses: actions/download-artifact@v8
+      with:
+        path: Localization
+        name: ${{ matrix.configuration }}_WindowsARM
+        
+    - name: Enable CL
+      uses: ilammy/msvc-dev-cmd@v1.13.0
+      with:
+        arch: arm64
 
     - name: Build tests
       working-directory: Tests
@@ -141,7 +212,7 @@ jobs:
     - uses: actions/checkout@v7
   
     - name: Download artifacts
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@v8
       with:
         path: Localization
         name: ${{ matrix.configuration }}_Linux
@@ -178,7 +249,7 @@ jobs:
     - uses: actions/checkout@v7
   
     - name: Download artifacts
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@v8
       with:
         path: Localization
         name: ${{ matrix.configuration }}_LinuxARM
@@ -226,7 +297,7 @@ jobs:
     - uses: actions/checkout@v7
   
     - name: Download artifacts
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@v8
       with:
         path: Localization
         name: ${{ matrix.configuration }}_Linux
@@ -258,7 +329,7 @@ jobs:
 
   publish:
     runs-on: ubuntu-latest
-    needs: [windows-tests, linux-tests, linux-aarch64-tests, memory-leak-tests]
+    needs: [windows-tests, linux-tests, linux-aarch64-tests, memory-leak-tests, windows-aarch64-tests]
 
     steps:
     - uses: actions/checkout@v7
@@ -270,26 +341,33 @@ jobs:
       run: echo "VERSION=$($($($(Select-String -Path .\src\MultiLocalizationManager.cpp -Pattern version) -split '( = )')[3].TrimEnd(';')).Trim('\"'))" >> $Env:GITHUB_ENV
 
     - name: Download artifacts
-      if: ${{ env.CURRENT_BRANCH == 'master' }}
-      uses: actions/download-artifact@v4
+      if: ${{ env.CURRENT_BRANCH == 'main' }}
+      uses: actions/download-artifact@v8
       
     - name: Setup Windows build list
-      run: echo "WINDOWS_BUILD_LIST="$(ls | grep Windows)"" >> ${GITHUB_ENV}
-      
+      run: echo "WINDOWS_BUILD_LIST="$(ls | grep Windows | grep -v ARM)"" >> ${GITHUB_ENV}
+    
+    - name: Setup Windows ARM build list
+      run: echo "WINDOWS_ARM_BUILD_LIST="$(ls | grep WindowsARM)"" >> ${GITHUB_ENV}
+
     - name: Create Windows zip
-      if: ${{ env.CURRENT_BRANCH == 'master' }}
+      if: ${{ env.CURRENT_BRANCH == 'main' }}
       run: zip -r windows.zip ${{ env.WINDOWS_BUILD_LIST }}
 
+    - name: Create Windows ARM zip
+      if: ${{ env.CURRENT_BRANCH == 'main' }}
+      run: zip -r windows_aarch64.zip ${{ env.WINDOWS_ARM_BUILD_LIST }}
+
     - name: Create Linux zip
-      if: ${{ env.CURRENT_BRANCH == 'master' }}
+      if: ${{ env.CURRENT_BRANCH == 'main' }}
       run: zip -r linux.zip Release_Linux
 
     - name: Create Linux ARM zip
-      if: ${{ env.CURRENT_BRANCH == 'master' }}
+      if: ${{ env.CURRENT_BRANCH == 'main' }}
       run: zip -r linux_aarch64.zip Release_LinuxARM
 
     - name: Publish
-      if: ${{ env.CURRENT_BRANCH == 'master' }}
+      if: ${{ env.CURRENT_BRANCH == 'main' }}
       run: gh release create v${{ env.VERSION }} *.zip --title v${{ env.VERSION }} --generate-notes
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

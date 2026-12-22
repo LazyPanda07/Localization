@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 4.0.0)
 
 set(FETCHCONTENT_QUIET OFF CACHE BOOL "")
-set(JSON_VERSION 3.4.2)
+set(JSON_VERSION 3.6.1)
 
 project(3rdparty)
 
