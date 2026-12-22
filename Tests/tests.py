@@ -2,7 +2,6 @@ import platform
 import subprocess
 import json
 import sys
-import os
 from typing import List
 
 
@@ -15,11 +14,17 @@ if __name__ == '__main__':
     working_dir = "../assets"
 
     if platform.system() == "Windows":
-        executable_path += "Windows/LocalizationUtils.exe"
-    elif platform.machine() == "aarch64":
-        executable_path += "LinuxARM/LocalizationUtils"
-    else:
-        executable_path += "Linux/LocalizationUtils"
+        if platform.machine().lower() in ("amd64", "x86_64"):
+            executable_path += "Windows/LocalizationUtils.exe"
+        else:
+            executable_path += "WindowsARM/LocalizationUtils.exe"
+    elif platform.system() == "Linux":
+        if platform.machine().lower() in ("amd64", "x86_64"):
+            executable_path += "Linux/LocalizationUtils"
+        else:
+            executable_path += "LinuxARM/LocalizationUtils"
+
+    print(f"Running: {executable_path}")
 
     run_process([executable_path, ".", "generate"], working_dir)
 

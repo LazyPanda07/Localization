@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.27.0)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_INSTALL_PREFIX ${CMAKE_BINARY_DIR}/bin)
-set(GTEST_VERSION 1.17.0)
+set(GTEST_VERSION 1.18.0)
 
 project(Tests)
 

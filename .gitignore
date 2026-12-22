@@ -34,6 +34,9 @@
 # VS folder
 .vs/
 
+# PyCharm
+.idea/
+
 # Binaries
 bin/
 out/
